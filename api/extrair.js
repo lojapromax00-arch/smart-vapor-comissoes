@@ -17,7 +17,8 @@ export default async function handler(req, res) {
           type: 'text',
           text: `Analise este print de sistema de vendas e extraia os dados do pedido.
 Retorne SOMENTE JSON válido sem markdown:
-{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR ou SMART","observacoes":""}`
+{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR, SMART, EL PATRON ou vazio","observacoes":""}
+A loja só deve ser preenchida se o print mostrar claramente qual é (VAPOR, SMART ou EL PATRON); senão deixe vazio.`
         }
       ]
     })
@@ -30,10 +31,10 @@ Dados da planilha:
 ${JSON.stringify(excel, null, 2)}
 
 Retorne SOMENTE um array JSON válido sem markdown, com objetos no formato:
-[{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR ou SMART","observacoes":""}]
+[{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR, SMART, EL PATRON ou vazio","observacoes":""}]
 
 Regras:
-- loja deve ser "VAPOR" ou "SMART" (maiúsculas). Se não identificável, use "VAPOR".
+- loja: "VAPOR", "SMART" ou "EL PATRON" (maiúsculas) somente se a linha disser claramente a loja (nome da loja, site, e-mail ou coluna de loja). Se não for possível saber, deixe "" (vazio). Nunca chute.
 - data_venda no formato DD/MM/YYYY
 - valor: use SOMENTE o valor da coluna "Total" (valor final do pedido). NUNCA use valores de parcelas, fretes ou valores mencionados em textos de observações/comentários (ex: "Pedido em 3 vezes de R$ X" — ignore o X, use o Total). Retorne como número decimal com ponto: "522,97" → 522.97 | "R$ 1.414,00" → 1414.0 | "14414" → 14414.0. NUNCA remova casas decimais.
 - telefone: manter como string
@@ -43,7 +44,7 @@ Regras:
     messages.push({
       role: 'user',
       content: `Extraia os dados de venda do texto abaixo e retorne SOMENTE JSON válido sem markdown:
-{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR ou SMART","observacoes":""}
+{"nome_cliente":"","telefone":"","numero_pedido":"","data_venda":"DD/MM/YYYY","valor":0,"loja":"VAPOR, SMART, EL PATRON ou vazio","observacoes":""}
 
 Texto:
 ${texto}`
