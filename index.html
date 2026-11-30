@@ -1226,6 +1226,8 @@ let excelRaw = []
 let excelFile = ''
 let excelLoja = null
 let excelDetect = null
+let excelLojaSem = null
+const PLANILHA = 'PLANILHA'
 dropZone('excel-drop', 'input-excel', files => files[0] && handleExcel(files[0]))
 
 function lojaDoTexto(txt) {
@@ -1237,6 +1239,25 @@ function lojaDoTexto(txt) {
   if (t.includes('vapor')) return 'VAPOR'
   return null
 }
+// Loja escrita numa coluna de loja: aceita nomes ("Vapor", "El Patron") e siglas ("V", "S", "EP")
+const COL_LOJA = /loja|store|canal|empresa|marca|filial|unidade/i
+function lojaDaColuna(v) {
+  const t = String(v ?? '').trim().toLowerCase()
+  return lojaDoTexto(t) || { v: 'VAPOR', s: 'SMART', ep: 'EL PATRON', p: 'EL PATRON', patron: 'EL PATRON' }[t] || null
+}
+// Loja de cada pedido: a coluna de loja da linha original manda; a leitura da IA é o reforço
+function lojaDaLinha(r) {
+  const num = String(r.numero_pedido ?? '').trim()
+  const raw = num && excelRaw.find(row => Object.values(row).some(v => String(v).trim() === num))
+  if (raw) for (const [k, v] of Object.entries(raw)) if (COL_LOJA.test(k)) { const l = lojaDaColuna(v); if (l) return l }
+  return lojaDoTexto(r.loja)
+}
+function contarLojas() {
+  const c = {}; let sem = 0
+  excelRows.forEach(r => { if (r._loja) c[r._loja] = (c[r._loja] || 0) + 1; else sem++ })
+  return { c, sem, lojas: Object.keys(c) }
+}
+const lojaFinal = r => excelLoja === PLANILHA ? (r._loja || excelLojaSem) : excelLoja
 function juntar(a) { return a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : a[0] }
 function detectarLoja() {
   const score = { VAPOR: 0, SMART: 0, 'EL PATRON': 0 }
@@ -1280,15 +1301,24 @@ async function handleExcel(file) {
     }
   } catch (err) { return excelErro('Erro ao processar a planilha: ' + err.message) }
   if (!excelRows.length) return excelErro('Não encontrei pedidos. Confira se a planilha tem colunas de número do pedido e valor.')
-  excelDetect = detectarLoja()
-  excelLoja = excelDetect?.loja || null
+  excelRows.forEach(r => { r._loja = lojaDaLinha(r) })
+  const { lojas, sem } = contarLojas()
+  if (lojas.length > 1) {
+    excelLoja = PLANILHA
+  } else if (lojas.length === 1 && !sem) {
+    excelDetect = { loja: lojas[0], fontes: ['na loja escrita em cada pedido'] }
+    excelLoja = lojas[0]
+  } else {
+    excelDetect = detectarLoja()
+    excelLoja = excelDetect?.loja || null
+  }
   renderExcelPreview()
 }
 function excelErro(msg) {
   document.getElementById('excel-preview').innerHTML = `<div class="banner" role="alert" style="margin-top:14px"><svg class="i"><use href="#i-warn"/></svg><span>${esc(msg)}</span><button class="btn btn-s" onclick="cancelarExcel()">Escolher outro arquivo</button></div>`
 }
 function cancelarExcel() {
-  excelRows = []; excelRaw = []; excelLoja = null; excelDetect = null
+  excelRows = []; excelRaw = []; excelLoja = null; excelDetect = null; excelLojaSem = null
   document.getElementById('excel-preview').innerHTML = ''
   document.getElementById('excel-drop').hidden = false
 }
@@ -1302,9 +1332,14 @@ function renderExcelPreview() {
   const autoCentavos = vals.reduce((a, b) => a + b, 0) / (vals.length || 1) > 1000
   const d = excelDetect
   const li = d && lojaInfo(d.loja)
-  const detectHTML = d
-    ? `<div class="detect found" style="--dc:var(--${li.key});--dci:var(--${li.key}-ink)"><svg class="i"><use href="#i-spark"/></svg><div><b>Parece ser da ${d.loja}</b><p>Encontrei sinais ${juntar(d.fontes)}. Confirme a loja abaixo antes de importar.</p></div></div>`
-    : `<div class="detect"><svg class="i"><use href="#i-info"/></svg><div><b>De qual loja são estes pedidos?</b><p>Não deu para saber pela planilha. Escolha a loja abaixo para liberar a importação.</p></div></div>`
+  const { c, sem, lojas } = contarLojas()
+  const multi = lojas.length > 1
+  const resumoLojas = LOJAS.filter(l => c[l.id]).map(l => `${l.id} ${c[l.id]}`).join(' · ')
+  const detectHTML = multi
+    ? `<div class="detect found" style="--dc:var(--smart);--dci:var(--smart-ink)"><svg class="i"><use href="#i-spark"/></svg><div><b>A planilha já diz a loja de cada pedido</b><p class="num">${resumoLojas}${sem ? ` · ${sem} sem loja` : ''}. Cada pedido vai para a loja escrita nele. Se preferir, escolha uma loja para importar tudo nela.</p></div></div>`
+    : d
+    ? `<div class="detect found" style="--dc:var(--${li.key});--dci:var(--${li.key}-ink)"><svg class="i"><use href="#i-spark"/></svg><div><b>${d.fontes[0] === 'na loja escrita em cada pedido' ? `Todos os pedidos são da ${d.loja}` : `Parece ser da ${d.loja}`}</b><p>Encontrei isso ${juntar(d.fontes)}. Confirme a loja abaixo antes de importar.</p></div></div>`
+    : `<div class="detect"><svg class="i"><use href="#i-info"/></svg><div><b>De qual loja são estes pedidos?</b><p>A planilha não diz a loja. Escolha abaixo para liberar a importação. Dica: uma coluna "Loja" com VAPOR, SMART ou EL PATRON em cada linha faz o app separar sozinho.</p></div></div>`
   const naoMapeadas = excelRaw.length - excelRows.length
   document.getElementById('excel-preview').innerHTML = `
     <div class="file-row"><div class="file-ic"><svg class="i"><use href="#i-sheet"/></svg></div>
@@ -1314,32 +1349,48 @@ function renderExcelPreview() {
     <div class="pick">
       <div class="lbl"><span class="flabel">Loja</span>
         <div class="seg store" id="excel-loja-seg" role="group" aria-label="Loja dos pedidos">
+          ${multi ? `<button data-v="${PLANILHA}" style="--c:conic-gradient(var(--vapor) 0 33%, var(--smart) 0 66%, var(--patron) 0)"${excelLoja === PLANILHA ? ' class="on"' : ''}>Como na planilha</button>` : ''}
           ${LOJAS.map(l => `<button data-v="${l.id}" style="--c:var(--${l.key})"${excelLoja === l.id ? ' class="on"' : ''}>${l.id}</button>`).join('')}
         </div></div>
       <label class="switch"><input type="checkbox" id="excel-centavos"${autoCentavos ? ' checked' : ''}><i></i>Valores em centavos</label>
+    </div>
+    <div class="pick" id="excel-sem-wrap" hidden>
+      <div class="lbl"><span class="flabel" id="excel-sem-txt">Pedidos sem loja</span>
+        <div class="seg store" id="excel-sem-seg" role="group" aria-label="Loja dos pedidos sem loja">
+          ${LOJAS.map(l => `<button data-v="${l.id}" style="--c:var(--${l.key})">${l.id}</button>`).join('')}
+        </div></div>
     </div>
     ${autoCentavos ? '<p class="note" style="font-size:13px;color:var(--label-2);margin:-6px 0 14px">Os valores parecem estar em centavos, então estou dividindo por 100. Desligue se estiver errado.</p>' : ''}
     <div class="excel-scroll"><table class="tbl no-chk"><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th class="r">Valor</th><th>Loja</th></tr></thead><tbody id="excel-tbody"></tbody></table></div>
     <div class="tbl-foot"><span id="excel-total"></span>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-s" onclick="cancelarExcel()">Cancelar</button><button class="btn btn-p" id="btn-importar-excel" onclick="importarExcel()"></button></div></div>`
   segInit(document.getElementById('excel-loja-seg'), v => { excelLoja = v; atualizarExcel() })
+  segInit(document.getElementById('excel-sem-seg'), v => { excelLojaSem = v; atualizarExcel() })
   document.getElementById('excel-centavos').onchange = atualizarExcel
   atualizarExcel()
 }
 function atualizarExcel() {
   const tb = document.getElementById('excel-tbody'); if (!tb) return
-  const l = excelLoja && lojaInfo(excelLoja)
-  const tag = l ? `<span class="tag t-${l.key}"><i></i>${l.id}</span>` : '<span class="st">Escolha a loja</span>'
+  const tagDe = id => { const l = id && lojaInfo(id); return l ? `<span class="tag t-${l.key}"><i></i>${l.id}</span>` : '<span class="st">Escolha a loja</span>' }
   tb.innerHTML = excelRows.map(r => {
     const v = valorExcel(r)
     return `<tr><td class="c-ped num">${esc(r.numero_pedido || '—')}</td><td class="c-cli"><b>${esc(r.nome_cliente || '—')}</b></td><td class="c-data num">${esc(r.data_venda || '—')}</td>
-      <td class="c-meta num">Nº ${esc(r.numero_pedido || '—')} · ${esc(r.data_venda || '')}</td><td class="c-val r num">${v ? brl(v) : '—'}</td><td class="c-loja">${tag}</td></tr>`
+      <td class="c-meta num">Nº ${esc(r.numero_pedido || '—')} · ${esc(r.data_venda || '')}</td><td class="c-val r num">${v ? brl(v) : '—'}</td><td class="c-loja">${tagDe(lojaFinal(r))}</td></tr>`
   }).join('')
   const validos = excelRows.filter(r => r.numero_pedido)
   document.getElementById('excel-total').innerHTML = `<span class="num">${validos.length} pedidos · ${brl(validos.reduce((s, r) => s + valorExcel(r), 0))}</span>`
+  const semLoja = excelLoja === PLANILHA ? validos.filter(r => !r._loja).length : 0
+  const semWrap = document.getElementById('excel-sem-wrap')
+  semWrap.hidden = !semLoja
+  document.getElementById('excel-sem-txt').textContent = `${semLoja} ${semLoja === 1 ? 'pedido sem loja vai' : 'pedidos sem loja vão'} para`
+  const pronto = excelLoja && !(semLoja && !excelLojaSem)
+  const n = `${validos.length} ${validos.length === 1 ? 'pedido' : 'pedidos'}`
   const btn = document.getElementById('btn-importar-excel')
-  btn.disabled = !excelLoja
-  btn.textContent = excelLoja ? `Importar ${validos.length} ${validos.length === 1 ? 'pedido' : 'pedidos'} na ${excelLoja}` : 'Escolha a loja para importar'
+  btn.disabled = !pronto
+  btn.textContent = !excelLoja ? 'Escolha a loja para importar'
+    : !pronto ? 'Escolha a loja dos pedidos sem loja'
+    : excelLoja === PLANILHA ? `Importar ${n} nas lojas da planilha`
+    : `Importar ${n} na ${excelLoja}`
 }
 
 async function _insertRows(rows, token) {
@@ -1364,14 +1415,17 @@ async function _insertRows(rows, token) {
 
 async function importarExcel() {
   if (!excelRows.length || !excelLoja) return
-  if (excelDetect && excelDetect.loja !== excelLoja &&
+  const { lojas: lojasPlanilha } = contarLojas()
+  if (excelLoja !== PLANILHA && lojasPlanilha.length > 1 &&
+      !confirm(`A planilha tem pedidos de ${juntar(lojasPlanilha)}, mas você escolheu importar tudo na ${excelLoja}. Continuar?`)) return
+  if (excelLoja !== PLANILHA && excelDetect && excelDetect.loja !== excelLoja &&
       !confirm(`A planilha parece ser da ${excelDetect.loja}, mas você escolheu ${excelLoja}. Importar na ${excelLoja} mesmo assim?`)) return
   const btn = document.getElementById('btn-importar-excel')
   btn.disabled = true
   try {
     const token = currentSession?.access_token
     if (!token) { toast('Sua sessão expirou. Recarregue a página.', 'error'); return }
-    const loja = excelLoja
+    const porLoja = {}
     const toInsert = excelRows.filter(r => r.numero_pedido).map(r => ({
       user_id: currentUser.id,
       nome_cliente: r.nome_cliente || 'Desconhecido',
@@ -1379,9 +1433,10 @@ async function importarExcel() {
       numero_pedido: String(r.numero_pedido),
       data_venda: parseDateBR(r.data_venda),
       valor: valorExcel(r),
-      loja,
+      loja: lojaFinal(r),
       observacoes: r.observacoes || ''
     }))
+    if (toInsert.some(v => !v.loja)) { toast('Há pedidos sem loja. Escolha a loja deles.', 'error'); atualizarExcel(); return }
     if (!toInsert.length) { toast('Nenhum pedido válido para importar.', 'info'); return }
     let inseridos = 0, duplicados = 0
     const BATCH = 10
@@ -1389,16 +1444,17 @@ async function importarExcel() {
       const lote = toInsert.slice(i, i + BATCH)
       btn.innerHTML = `<span class="spin"></span>Importando ${Math.min(i + BATCH, toInsert.length)} de ${toInsert.length}`
       const { error } = await _insertRows(lote, token)
-      if (!error) { inseridos += lote.length; continue }
+      if (!error) { inseridos += lote.length; lote.forEach(v => porLoja[v.loja] = (porLoja[v.loja] || 0) + 1); continue }
       if (error.code !== '23505') throw new Error(error.message)
       for (const row of lote) {
         const { error: e } = await _insertRows(row, token)
-        if (!e) inseridos++
+        if (!e) { inseridos++; porLoja[row.loja] = (porLoja[row.loja] || 0) + 1 }
         else if (e.code === '23505') duplicados++
         else throw new Error(e.message)
       }
     }
-    toast(`${inseridos} ${inseridos === 1 ? 'venda importada' : 'vendas importadas'} na ${loja}` + (duplicados ? ` · ${duplicados} já existiam` : ''), 'success')
+    const destinos = Object.entries(porLoja).map(([l, q]) => `${l} ${q}`).join(' · ')
+    toast(`${inseridos} ${inseridos === 1 ? 'venda importada' : 'vendas importadas'}${destinos ? ` (${destinos})` : ''}` + (duplicados ? ` · ${duplicados} já existiam` : ''), 'success')
     cancelarExcel()
   } catch (err) {
     toast('Erro ao importar: ' + err.message, 'error')
