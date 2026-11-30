@@ -53,7 +53,13 @@
 
 /* ───────── Base ───────── */
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; scrollbar-color: rgba(255,255,255,.22) transparent; }
+* { scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(255,255,255,.3); }
+@media (forced-colors: active) { .glass, .card, .btn, .seg, .tag { border: 1px solid CanvasText; } }
 body { font: 15px/1.47 var(--sans); letter-spacing: -.01em; color: var(--label); background: var(--bg); -webkit-font-smoothing: antialiased; min-height: 100vh; }
 button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 button { cursor: pointer; }
@@ -78,7 +84,7 @@ button { cursor: pointer; }
 /* ───────── Login ───────── */
 #page-login { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
 .login-card { position: relative; z-index: 1; width: 100%; max-width: 400px; border-radius: 34px; padding: 34px 28px 28px; text-align: center; }
-.login-card img { width: 210px; max-width: 80%; margin: 0 auto 18px; display: block; }
+.login-card img { width: 320px; max-width: 92%; margin: 0 auto 20px; display: block; }
 .login-card h1 { margin-bottom: 6px; }
 .login-card > p { color: var(--label-2); font-size: 15px; margin-bottom: 22px; }
 .grouped { border-radius: 16px; background: var(--fill-3); overflow: hidden; text-align: left; margin-bottom: 16px; }
@@ -91,7 +97,7 @@ button { cursor: pointer; }
 #app { display: none; }
 .sidebar { position: fixed; top: 10px; left: 10px; bottom: 10px; width: 244px; border-radius: 26px; z-index: 30; display: flex; flex-direction: column; padding: 18px 10px 10px; }
 .brand { padding: 4px 10px 16px; }
-.brand img { width: 136px; display: block; }
+.brand img { width: 100%; max-width: 214px; display: block; }
 .brand span { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: var(--label-2); letter-spacing: 0; }
 .nav { display: flex; align-items: center; gap: 10px; width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font-size: 14px; font-weight: 500; text-align: left; transition: background .15s; }
 .nav + .nav { margin-top: 2px; }
@@ -229,6 +235,26 @@ h2 { font: 600 17px/1.3 var(--display); letter-spacing: -.015em; }
 .d-vapor { background: color-mix(in srgb, var(--vapor) 16%, transparent); color: var(--vapor-ink); }
 .d-smart { background: color-mix(in srgb, var(--smart) 18%, transparent); color: var(--smart-ink); }
 .d-patron { background: color-mix(in srgb, var(--patron) 18%, transparent); color: var(--patron-ink); }
+
+/* Equipe (admin) */
+.team-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 14px; width: 100%; padding: 12px 10px; margin: 0 -10px; border: 0; border-top: 1px solid var(--sep); border-radius: 0; background: none; text-align: left; box-sizing: content-box; transition: background .15s; }
+.team-row:first-child { border-top: 0; }
+button.team-row:hover { background: var(--fill-3); border-radius: 14px; }
+button.team-row:hover + .team-row { border-top-color: transparent; }
+.team-row .who { min-width: 0; }
+.team-row .who b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.team-row .who small { font-size: 12px; color: var(--label-2); }
+.team-row .com { text-align: right; }
+.team-row .com b { display: block; font: 700 18px var(--rounded); letter-spacing: -.02em; }
+.team-row .com small { font-size: 12px; color: var(--label-2); }
+.team-row.static { grid-template-columns: auto minmax(0,1fr) auto; }
+.mini { position: relative; width: 44px; height: 44px; }
+.mini svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.mini span { position: absolute; inset: 0; display: grid; place-items: center; font: 700 11px var(--rounded); }
+.share { height: 5px; border-radius: 999px; background: var(--fill-2); margin-top: 7px; max-width: 280px; overflow: hidden; }
+.share div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--ring-a), var(--ring-b)); }
+.c-vend { display: none; color: var(--label-2); white-space: nowrap; }
+.is-admin .c-vend { display: table-cell; }
 
 /* Tags & status */
 .tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
@@ -417,6 +443,15 @@ tbody tr.sel td { background: var(--fill-2); }
   .filters select { flex: 1; }
   .tb-title { display: none; }
   .toolbar { justify-content: flex-end; }
+  .team-row { gap: 10px; }
+  .team-row .sub-v { display: none; }
+  .team-row .avatar { width: 30px; height: 30px; font-size: 12px; }
+  .mini { width: 36px; height: 36px; }
+  .mini span { font-size: 9.5px; }
+  .team-row .com b { font-size: 16px; }
+}
+/* Tables become list rows on phones and on narrow laptop windows (e.g. Windows at 125% zoom) */
+@media (max-width: 1180px) {
   /* Tables become list rows */
   .tbl-wrap { margin: 0; overflow: visible; }
   .tbl thead { display: none; }
@@ -432,12 +467,12 @@ tbody tr.sel td { background: var(--fill-2); }
   .tbl .c-com { grid-column: 3; grid-row: 2; font-size: 12px; text-align: right; }
   .tbl .c-loja { grid-column: 2; grid-row: 3; display: flex; gap: 10px; align-items: center; margin-top: 4px; }
   .tbl .c-act { grid-column: 3; grid-row: 3; }
-  .tbl .c-ped, .tbl .c-data, .tbl .c-st-col { display: none; }
+  .tbl .c-ped, .tbl .c-data, .tbl .c-st-col, .is-admin .tbl .c-vend { display: none; }
   .tbl.no-chk tr { grid-template-columns: minmax(0,1fr) auto; }
   .tbl.no-chk .c-cli, .tbl.no-chk .c-meta, .tbl.no-chk .c-loja { grid-column: 1; }
   .tbl.no-chk .c-val, .tbl.no-chk .c-com { grid-column: 2; }
 }
-@media (min-width: 701px) { .c-st-inline { display: none; } }
+@media (min-width: 1181px) { .c-st-inline { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -470,7 +505,7 @@ tbody tr.sel td { background: var(--fill-2); }
 <!-- LOGIN -->
 <div id="page-login">
   <form id="form-login" class="login-card glass" novalidate>
-    <img src="/logo.png" alt="Smart Vapor Company">
+    <img src="/logo.png" alt="Smart Vapor · El Patron">
     <h1>Comissões</h1>
     <p>Entre com o e-mail e a senha da sua conta.</p>
     <div class="grouped">
@@ -487,7 +522,7 @@ tbody tr.sel td { background: var(--fill-2); }
 <!-- APP -->
 <div id="app">
   <aside class="sidebar glass" aria-label="Navegação">
-    <div class="brand"><img src="/logo.png" alt="Smart Vapor"><span>Comissões</span></div>
+    <div class="brand"><img src="/logo.png" alt="Smart Vapor · El Patron"><span>Comissões</span></div>
     <button class="nav on" data-page="dashboard"><svg class="i"><use href="#i-gauge"/></svg>Painel</button>
     <button class="nav" data-page="nova-venda"><svg class="i"><use href="#i-plus"/></svg>Nova venda</button>
     <button class="nav" data-page="historico"><svg class="i"><use href="#i-clock"/></svg>Histórico</button>
@@ -552,6 +587,7 @@ tbody tr.sel td { background: var(--fill-2); }
             </div>
           </section>
         </div>
+        <section class="card" id="dash-equipe" hidden></section>
         <section class="card" id="dash-lojas"></section>
         <div class="grid g-main">
           <section class="card" id="dash-dias"></section>
@@ -634,6 +670,8 @@ tbody tr.sel td { background: var(--fill-2); }
           <div class="seg store" id="hist-loja" role="group" aria-label="Loja">
             <button data-v="" class="on" style="--c:var(--label-3)">Todas</button><button data-v="VAPOR" style="--c:var(--vapor)">VAPOR</button><button data-v="SMART" style="--c:var(--smart)">SMART</button><button data-v="EL PATRON" style="--c:var(--patron)">EL PATRON</button>
           </div>
+          <label class="sr" for="hist-vend">Vendedor</label>
+          <select id="hist-vend" class="admin-only" hidden><option value="">Todos os vendedores</option></select>
           <label class="sr" for="hist-status">Status</label>
           <select id="hist-status"><option value="">Todos os status</option><option value="pago">Pago</option><option value="ativa">Ativa</option><option value="cancelada">Cancelada</option></select>
           <span class="range"><label for="hist-de">De</label><input type="date" id="hist-de"><label for="hist-ate">até</label><input type="date" id="hist-ate"></span>
@@ -642,7 +680,7 @@ tbody tr.sel td { background: var(--fill-2); }
           <table class="tbl" id="hist-table">
             <thead><tr>
               <th class="c-chk"><input type="checkbox" class="check" id="check-all" aria-label="Selecionar todas"></th>
-              <th>Pedido</th><th>Cliente</th><th>Data</th><th class="r">Valor</th><th class="r">Comissão</th><th>Loja</th><th>Status</th><th class="c-act"><span class="sr">Ações</span></th>
+              <th>Pedido</th><th>Cliente</th><th class="c-vend">Vendedor</th><th>Data</th><th class="r">Valor</th><th class="r">Comissão</th><th>Loja</th><th>Status</th><th class="c-act"><span class="sr">Ações</span></th>
             </tr></thead>
             <tbody id="hist-tbody"></tbody>
           </table>
@@ -664,6 +702,8 @@ tbody tr.sel td { background: var(--fill-2); }
       <header class="head"><div class="eyebrow" id="rel-periodo">Escolha o período</div><h1>Relatórios</h1></header>
       <div class="filters">
         <span class="range"><label for="rel-de">De</label><input type="date" id="rel-de"><label for="rel-ate">até</label><input type="date" id="rel-ate"></span>
+        <label class="sr" for="rel-vend">Vendedor</label>
+        <select id="rel-vend" class="admin-only" hidden><option value="">Todos os vendedores</option></select>
         <div class="seg" id="rel-atalhos" role="group" aria-label="Atalhos de período"><button data-v="mes">Este mês</button><button data-v="ant">Mês passado</button><button data-v="90">90 dias</button></div>
         <button class="btn btn-p" id="btn-rel" style="height:36px" onclick="loadRelatorio()">Gerar</button>
       </div>
@@ -674,13 +714,14 @@ tbody tr.sel td { background: var(--fill-2); }
           <div class="card tile"><div class="k">Pedidos</div><b class="num" id="rel-pedidos">—</b></div>
           <div class="card tile"><div class="k">Ticket médio</div><b class="num" id="rel-ticket">—</b></div>
         </div>
+        <section class="card" id="rel-equipe" hidden></section>
         <section class="card" id="rel-lojas"></section>
         <section class="card" id="rel-dias"></section>
         <section class="card">
           <div class="card-head"><h2>Pedidos do período</h2><span class="more" id="rel-count"></span></div>
           <div class="tbl-wrap">
             <table class="tbl no-chk">
-              <thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th class="r">Valor</th><th class="r">Comissão</th><th>Loja</th><th>Status</th></tr></thead>
+              <thead><tr><th>Pedido</th><th>Cliente</th><th class="c-vend">Vendedor</th><th>Data</th><th class="r">Valor</th><th class="r">Comissão</th><th>Loja</th><th>Status</th></tr></thead>
               <tbody id="rel-tbody"></tbody>
             </table>
           </div>
@@ -848,11 +889,22 @@ async function loadPerfil() {
   }
 
   updateSidebarUser()
-  if (currentPerfil?.role === 'admin') {
+  if (isAdmin()) {
+    document.body.classList.add('is-admin')
     document.getElementById('sidebar-role').textContent = 'Administrador'
     document.getElementById('admin-filter-wrap').hidden = false
-    loadVendedores()
+    document.querySelectorAll('.admin-only').forEach(el => el.hidden = false)
+    await loadVendedores()
+    if (currentPage === 'dashboard') loadDashboard()
+    if (currentPage === 'historico') loadHistorico()
   }
+}
+const isAdmin = () => currentPerfil?.role === 'admin'
+let vendedores = []
+const nomeVend = id => {
+  if (id === currentUser?.id) return nomeExibicao()
+  const v = vendedores.find(x => x.id === id)
+  return v ? (v.nome || v.email.split('@')[0]) : 'Vendedor'
 }
 
 function nomeExibicao() { return currentPerfil?.nome || currentUser?.email?.split('@')[0] || '?' }
@@ -867,11 +919,14 @@ function updateSidebarUser() {
 async function loadVendedores() {
   const token = currentSession?.access_token
   if (!token) return
-  const sel = document.getElementById('filter-vendedor')
   try {
-    const data = await _sbGet('perfis?select=id,email,nome&role=eq.vendedor', token, 8000)
-    sel.innerHTML = '<option value="">Todos os vendedores</option>' +
-      (data || []).map(v => `<option value="${esc(v.id)}">${esc(v.nome || v.email)}</option>`).join('')
+    vendedores = await _sbGet('perfis?select=id,email,nome,avatar_url&role=eq.vendedor', token, 8000) || []
+    const opts = '<option value="">Todos os vendedores</option>' +
+      vendedores.map(v => `<option value="${esc(v.id)}">${esc(nomeVend(v.id))}</option>`).join('')
+    ;['filter-vendedor', 'hist-vend', 'rel-vend'].forEach(id => {
+      const sel = document.getElementById(id), atual = sel.value
+      sel.innerHTML = opts; sel.value = atual
+    })
   } catch (e) { console.error('loadVendedores:', e) }
 }
 
@@ -1010,29 +1065,32 @@ async function _execLoadDashboard() {
     renderDias('dash-dias', vendas)
     renderTop('dash-top', vendas)
 
-    // Meta: comissão do mês corrente vs. comissão do mês anterior
+    // Meta: comissão do mês corrente vs. comissão do mês anterior (da pessoa, ou da equipe para o admin)
     const now = new Date()
     const mesFrom = isoDate(new Date(now.getFullYear(), now.getMonth(), 1))
     const antIni = new Date(now.getFullYear(), now.getMonth() - 1, 1)
     const mesAntFrom = isoDate(antIni)
     const mesAntTo = isoDate(new Date(now.getFullYear(), now.getMonth(), 0))
-    const uid = encodeURIComponent(vendedorId || currentUser.id)
-    const _fetchComissao = extra =>
-      _sbGet(`vendas?select=valor_comissao&status=neq.cancelada&user_id=eq.${uid}&${extra}`, token, 10000)
-        .then(rows => soma(rows, 'valor_comissao')).catch(() => 0)
-
-    const [comissaoMes, comissaoAnt] = await Promise.all([
-      _fetchComissao(`data_venda=gte.${mesFrom}`),
-      _fetchComissao(`data_venda=gte.${mesAntFrom}&data_venda=lte.${mesAntTo}`)
+    const equipe = isAdmin() && !vendedorId
+    const filtroUser = equipe ? '' : `&user_id=eq.${encodeURIComponent(vendedorId || currentUser.id)}`
+    const _fetch = extra => _sbGet(`vendas?select=user_id,valor,valor_comissao&status=neq.cancelada${filtroUser}&${extra}`, token, 10000).catch(() => [])
+    const [rowsMes, rowsAnt] = await Promise.all([
+      _fetch(`data_venda=gte.${mesFrom}`),
+      _fetch(`data_venda=gte.${mesAntFrom}&data_venda=lte.${mesAntTo}`)
     ])
+    const comissaoMes = soma(rowsMes, 'valor_comissao'), comissaoAnt = soma(rowsAnt, 'valor_comissao')
     const meta = comissaoAnt > 0 ? comissaoAnt : META_PADRAO
     const pct = comissaoMes / meta
     setRing(pct)
-    document.getElementById('meta-k').textContent = `Sua comissão em ${mesNome(now)}`
+    document.getElementById('meta-k').textContent = equipe ? `Comissão da equipe em ${mesNome(now)}`
+      : vendedorId ? `Comissão de ${nomeVend(vendedorId)} em ${mesNome(now)}` : `Sua comissão em ${mesNome(now)}`
     document.getElementById('meta-atual').textContent = brl(comissaoMes)
     document.getElementById('meta-titulo').innerHTML = comissaoAnt > 0
-      ? `Meta <b class="num">${brl(meta)}</b> · a comissão de ${mesNome(antIni)}`
+      ? `Meta <b class="num">${brl(meta)}</b> · a comissão ${equipe ? 'da equipe em' : 'de'} ${mesNome(antIni)}`
       : `Meta padrão de <b class="num">${brl(meta)}</b> · sem vendas em ${mesNome(antIni)}`
+    const eq = document.getElementById('dash-equipe')
+    eq.hidden = !equipe
+    if (equipe) renderEquipe(rowsMes, rowsAnt, mesNome(now))
     const chip = document.getElementById('comp-delta')
     if (pct >= 1) {
       chip.hidden = false; chip.className = 'chip'
@@ -1047,6 +1105,62 @@ async function _execLoadDashboard() {
   } finally {
     body.classList.remove('loading-state')
   }
+}
+// Admin: uma linha por vendedor, cada um com o anel da própria meta
+function vendedoresDe(...listas) {
+  const ids = new Set(vendedores.map(v => v.id))
+  listas.flat().forEach(r => r.user_id && ids.add(r.user_id))
+  return [...ids]
+}
+function avatarDe(id) {
+  const v = vendedores.find(x => x.id === id)
+  return v?.avatar_url ? `<img src="${esc(v.avatar_url)}" alt="">` : esc([...nomeVend(id)][0].toUpperCase())
+}
+function renderEquipe(rowsMes, rowsAnt, mes) {
+  const C = 87.96
+  const dados = vendedoresDe(rowsMes, rowsAnt).map(id => {
+    const m = rowsMes.filter(r => r.user_id === id), a = rowsAnt.filter(r => r.user_id === id)
+    const com = soma(m, 'valor_comissao'), ant = soma(a, 'valor_comissao')
+    const meta = ant > 0 ? ant : META_PADRAO
+    return { id, com, meta, pct: com / meta, vendido: soma(m), n: m.length }
+  }).sort((x, y) => y.com - x.com)
+  const total = dados.reduce((s, d) => s + d.com, 0)
+  document.getElementById('dash-equipe').innerHTML = `
+    <div class="card-head"><h2>Equipe em ${mes}</h2><span class="more num">${dados.length} ${dados.length === 1 ? 'vendedor' : 'vendedores'} · ${brl(total)} em comissões</span></div>
+    <div class="team">${dados.length ? dados.map(d => `
+      <button class="team-row" onclick="verVendedor('${esc(d.id)}')" aria-label="Ver painel de ${esc(nomeVend(d.id))}">
+        <div class="avatar">${avatarDe(d.id)}</div>
+        <div class="who"><b>${esc(nomeVend(d.id))}</b><small class="num"><span class="sub-v">${brl(d.vendido)} vendidos · </span>${d.n} ${d.n === 1 ? "pedido" : "pedidos"}</small></div>
+        <div class="mini" role="img" aria-label="${Math.floor(d.pct * 100)}% da meta">
+          <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="var(--fill-2)" stroke-width="5"/><circle cx="20" cy="20" r="14" fill="none" stroke="url(#rg)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - Math.min(d.pct, 1))}"/></svg>
+          <span class="num">${Math.floor(d.pct * 100)}%</span>
+        </div>
+        <div class="com"><b class="num">${brl(d.com)}</b><small class="num">meta ${brl(d.meta)}</small></div>
+      </button>`).join('') : '<div class="empty" style="padding:24px 8px">Nenhum vendedor cadastrado.</div>'}</div>`
+}
+function verVendedor(id) {
+  document.getElementById('filter-vendedor').value = id
+  loadDashboard()
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+// Relatórios (admin): quanto cada vendedor fez no período
+function renderPorVendedor(elId, vendas) {
+  const el = document.getElementById(elId)
+  if (!isAdmin() || document.getElementById('rel-vend').value) { el.hidden = true; return }
+  el.hidden = false
+  const total = soma(vendas, 'valor_comissao')
+  const dados = vendedoresDe(vendas).map(id => {
+    const vs = vendas.filter(v => v.user_id === id)
+    return { id, com: soma(vs, 'valor_comissao'), vendido: soma(vs), n: vs.length }
+  }).sort((x, y) => y.com - x.com)
+  el.innerHTML = `<div class="card-head"><h2>Por vendedor</h2><span class="more num">${brl(total)} em comissões</span></div>
+    <div class="team">${dados.map(d => `
+      <div class="team-row static">
+        <div class="avatar">${avatarDe(d.id)}</div>
+        <div class="who"><b>${esc(nomeVend(d.id))}</b><small class="num"><span class="sub-v">${brl(d.vendido)} vendidos · </span>${d.n} ${d.n === 1 ? "pedido" : "pedidos"}</small>
+          <div class="share"><div style="width:${total ? d.com / total * 100 : 0}%"></div></div></div>
+        <div class="com"><b class="num">${brl(d.com)}</b><small class="num">${total ? Math.round(d.com / total * 100) : 0}% do total</small></div>
+      </div>`).join('')}</div>`
 }
 function setRing(pct) {
   const C = 414.69
@@ -1533,7 +1647,10 @@ async function salvarVendaManual(e) {
 segInit(document.getElementById('hist-loja'), () => loadHistorico())
 let _histDeb = null
 document.getElementById('hist-busca').oninput = () => { clearTimeout(_histDeb); _histDeb = setTimeout(loadHistorico, 250) }
-;['hist-status', 'hist-de', 'hist-ate'].forEach(id => document.getElementById(id).onchange = loadHistorico)
+;['hist-status', 'hist-de', 'hist-ate', 'hist-vend'].forEach(id => document.getElementById(id).onchange = loadHistorico)
+document.getElementById('rel-vend').onchange = () => loadRelatorio()
+const vendCell = v => `<td class="c-vend">${esc(nomeVend(v.user_id))}</td>`
+const metaCell = v => `<td class="c-meta num">Nº ${esc(v.numero_pedido)} · ${formatDate(v.data_venda)}${isAdmin() ? ' · ' + esc(nomeVend(v.user_id)) : ''}</td>`
 document.getElementById('check-all').onchange = e => toggleCheckAll(e.target)
 
 const lojaTag = l => { const i = lojaInfo(l); return `<span class="tag t-${i.key}"><i></i>${esc(l)}</span>` }
@@ -1555,6 +1672,8 @@ async function loadHistorico() {
   if (status) qs += `&status=eq.${encodeURIComponent(status)}`
   if (de) qs += `&data_venda=gte.${de}`
   if (ate) qs += `&data_venda=lte.${ate}`
+  const vend = isAdmin() ? document.getElementById('hist-vend').value : ''
+  if (vend) qs += `&user_id=eq.${encodeURIComponent(vend)}`
   let data
   try { data = await _sbGet(`vendas?${qs}`, token, 15000) }
   catch (e) {
@@ -1572,22 +1691,26 @@ async function loadHistorico() {
     tbody.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="ic"><svg class="i"><use href="#i-search"/></svg></div><b>Nenhuma venda encontrada</b>Tente outra busca ou limpe os filtros.</div></td></tr>`
     return
   }
-  tbody.innerHTML = histData.map(v => `
+  tbody.innerHTML = histData.map(v => {
+    const minha = v.user_id === currentUser.id
+    return `
     <tr data-id="${esc(v.id)}">
-      <td class="c-chk"><input type="checkbox" class="check row-check" value="${esc(v.id)}" aria-label="Selecionar pedido ${esc(v.numero_pedido)}"></td>
+      <td class="c-chk">${minha ? `<input type="checkbox" class="check row-check" value="${esc(v.id)}" aria-label="Selecionar pedido ${esc(v.numero_pedido)}">` : ''}</td>
       <td class="c-ped num">${esc(v.numero_pedido)}</td>
       <td class="c-cli"><b>${esc(v.nome_cliente)}</b></td>
+      ${vendCell(v)}
       <td class="c-data num">${formatDate(v.data_venda)}</td>
-      <td class="c-meta num">Nº ${esc(v.numero_pedido)} · ${formatDate(v.data_venda)}</td>
+      ${metaCell(v)}
       <td class="c-val r num">${brl(v.valor)}</td>
       <td class="c-com r num">${brl(v.valor_comissao)}</td>
       <td class="c-loja">${lojaTag(v.loja)}<span class="c-st-inline">${statusTag(v.status)}</span></td>
       <td class="c-st-col">${statusTag(v.status)}</td>
-      <td class="c-act r">
+      <td class="c-act r">${minha ? `
         <button class="ib" aria-label="Editar pedido ${esc(v.numero_pedido)}" onclick="abrirEditar('${esc(v.id)}')"><svg class="i"><use href="#i-pencil"/></svg></button>
-        <button class="ib danger" aria-label="Excluir pedido ${esc(v.numero_pedido)}" onclick="excluirVenda('${esc(v.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button class="ib danger" aria-label="Excluir pedido ${esc(v.numero_pedido)}" onclick="excluirVenda('${esc(v.id)}')"><svg class="i"><use href="#i-trash"/></svg></button>` : ''}
       </td>
-    </tr>`).join('')
+    </tr>`
+  }).join('')
 }
 document.getElementById('hist-tbody').addEventListener('change', e => { if (e.target.classList.contains('row-check')) updateBulkBtn() })
 
@@ -1606,8 +1729,8 @@ function toggleCheckAll(cb) {
 async function excluirVenda(id) {
   const v = histData.find(x => x.id === id)
   if (!confirm(`Excluir o pedido ${v?.numero_pedido || ''}? Isso não pode ser desfeito.`)) return
-  const { error } = await sb.from('vendas').delete().eq('id', id)
-  if (error) { toast('Não foi possível excluir.', 'error'); return }
+  const { data, error } = await sb.from('vendas').delete().eq('id', id).select('id')
+  if (error || !data?.length) { toast('Não foi possível excluir. Só quem lançou a venda pode excluí-la.', 'error'); return }
   toast('Venda excluída.', 'success')
   loadHistorico()
 }
@@ -1615,9 +1738,10 @@ async function excluirSelecionados() {
   const ids = [...document.querySelectorAll('.row-check:checked')].map(c => c.value)
   if (!ids.length) return
   if (!confirm(`Excluir ${ids.length} ${ids.length === 1 ? 'venda' : 'vendas'}? Isso não pode ser desfeito.`)) return
-  const { error } = await sb.from('vendas').delete().in('id', ids)
-  if (error) { toast('Não foi possível excluir.', 'error'); return }
-  toast(`${ids.length} ${ids.length === 1 ? 'venda excluída' : 'vendas excluídas'}.`, 'success')
+  const { data, error } = await sb.from('vendas').delete().in('id', ids).select('id')
+  if (error || !data?.length) { toast('Não foi possível excluir.', 'error'); return }
+  const n = data.length
+  toast(`${n} ${n === 1 ? 'venda excluída' : 'vendas excluídas'}` + (n < ids.length ? ` · ${ids.length - n} não puderam ser excluídas` : '.'), n < ids.length ? 'info' : 'success')
   loadHistorico()
 }
 
@@ -1640,7 +1764,7 @@ document.getElementById('form-editar').onsubmit = salvarEdicao
 async function salvarEdicao(e) {
   e.preventDefault()
   const id = document.getElementById('edit-id').value
-  const { error } = await sb.from('vendas').update({
+  const { data, error } = await sb.from('vendas').update({
     nome_cliente: document.getElementById('edit-nome').value,
     telefone: document.getElementById('edit-tel').value,
     numero_pedido: document.getElementById('edit-pedido').value,
@@ -1650,8 +1774,9 @@ async function salvarEdicao(e) {
     status: document.getElementById('edit-status').value,
     observacoes: document.getElementById('edit-obs').value,
     updated_at: new Date().toISOString()
-  }).eq('id', id)
-  if (error) { toast('Erro ao salvar: ' + error.message, 'error'); return }
+  }).eq('id', id).select('id')
+  if (error) { toast(error.code === '23505' ? 'Já existe outra venda com esse número de pedido.' : 'Erro ao salvar: ' + error.message, 'error'); return }
+  if (!data?.length) { toast('Não foi possível salvar. Só quem lançou a venda pode editá-la.', 'error'); return }
   toast('Venda atualizada.', 'success')
   fecharModal('modal-editar')
   loadHistorico()
@@ -1663,14 +1788,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 // ── EXPORTAR ──
 function exportarCSV() {
   if (!histData.length) { toast('Não há vendas para exportar.', 'info'); return }
-  const rows = [['Pedido','Cliente','Telefone','Data','Valor','Comissão','Loja','Status','Observações']]
-  histData.forEach(v => rows.push([v.numero_pedido, v.nome_cliente, v.telefone, v.data_venda, v.valor, v.valor_comissao, v.loja, v.status, v.observacoes || '']))
+  const adm = isAdmin()
+  const rows = [['Pedido','Cliente',...(adm ? ['Vendedor'] : []),'Telefone','Data','Valor','Comissão','Loja','Status','Observações']]
+  histData.forEach(v => rows.push([v.numero_pedido, v.nome_cliente, ...(adm ? [nomeVend(v.user_id)] : []), v.telefone, v.data_venda, v.valor, v.valor_comissao, v.loja, v.status, v.observacoes || '']))
   downloadCSV(rows, 'historico.csv')
 }
 function exportarExcel() {
   if (!histData.length) { toast('Não há vendas para exportar.', 'info'); return }
   const ws = XLSX.utils.json_to_sheet(histData.map(v => ({
-    Pedido: v.numero_pedido, Cliente: v.nome_cliente, Telefone: v.telefone,
+    Pedido: v.numero_pedido, Cliente: v.nome_cliente, ...(isAdmin() ? { Vendedor: nomeVend(v.user_id) } : {}), Telefone: v.telefone,
     Data: v.data_venda, Valor: v.valor, Comissão: v.valor_comissao,
     Loja: v.loja, Status: v.status, Observações: v.observacoes || ''
   })))
@@ -1707,7 +1833,8 @@ async function loadRelatorio() {
   btn.disabled = true; body.classList.add('loading-state')
   let rows
   try {
-    rows = await _sbGet(`vendas?select=*&data_venda=gte.${de}&data_venda=lte.${ate}&status=neq.cancelada&order=data_venda.asc`, token, 15000)
+    const vend = isAdmin() ? document.getElementById('rel-vend').value : ''
+    rows = await _sbGet(`vendas?select=*&data_venda=gte.${de}&data_venda=lte.${ate}&status=neq.cancelada&order=data_venda.asc${vend ? `&user_id=eq.${encodeURIComponent(vend)}` : ''}`, token, 15000)
   } catch (e) {
     toast('Não foi possível gerar o relatório: ' + e.message, 'error')
     return
@@ -1719,6 +1846,7 @@ async function loadRelatorio() {
   document.getElementById('rel-total').textContent = brl(total)
   document.getElementById('rel-pedidos').textContent = relData.length
   document.getElementById('rel-ticket').textContent = relData.length ? brl(total / relData.length) : '—'
+  renderPorVendedor('rel-equipe', relData)
   renderLojas('rel-lojas', relData)
   renderDias('rel-dias', relData)
   document.getElementById('rel-count').textContent = relData.length ? `${relData.length} ${relData.length === 1 ? 'pedido' : 'pedidos'}` : ''
@@ -1726,25 +1854,27 @@ async function loadRelatorio() {
     <tr>
       <td class="c-ped num">${esc(v.numero_pedido)}</td>
       <td class="c-cli"><b>${esc(v.nome_cliente)}</b></td>
+      ${vendCell(v)}
       <td class="c-data num">${formatDate(v.data_venda)}</td>
-      <td class="c-meta num">Nº ${esc(v.numero_pedido)} · ${formatDate(v.data_venda)}</td>
+      ${metaCell(v)}
       <td class="c-val r num">${brl(v.valor)}</td>
       <td class="c-com r num">${brl(v.valor_comissao)}</td>
       <td class="c-loja">${lojaTag(v.loja)}<span class="c-st-inline">${statusTag(v.status)}</span></td>
       <td class="c-st-col">${statusTag(v.status)}</td>
     </tr>`).join('')
-    : `<tr><td colspan="7"><div class="empty"><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><b>Nenhuma venda no período</b>Escolha outras datas.</div></td></tr>`
+    : `<tr><td colspan="8"><div class="empty"><div class="ic"><svg class="i"><use href="#i-doc"/></svg></div><b>Nenhuma venda no período</b>Escolha outras datas.</div></td></tr>`
 }
 function exportarRelatorioCSV() {
   if (!relData.length) { toast('Gere um relatório primeiro.', 'info'); return }
-  const rows = [['Pedido','Cliente','Data','Valor','Comissão','Loja','Status']]
-  relData.forEach(v => rows.push([v.numero_pedido, v.nome_cliente, v.data_venda, v.valor, v.valor_comissao, v.loja, v.status]))
+  const adm = isAdmin()
+  const rows = [['Pedido','Cliente',...(adm ? ['Vendedor'] : []),'Data','Valor','Comissão','Loja','Status']]
+  relData.forEach(v => rows.push([v.numero_pedido, v.nome_cliente, ...(adm ? [nomeVend(v.user_id)] : []), v.data_venda, v.valor, v.valor_comissao, v.loja, v.status]))
   downloadCSV(rows, 'relatorio.csv')
 }
 function exportarRelatorioExcel() {
   if (!relData.length) { toast('Gere um relatório primeiro.', 'info'); return }
   const ws = XLSX.utils.json_to_sheet(relData.map(v => ({
-    Pedido: v.numero_pedido, Cliente: v.nome_cliente, Data: v.data_venda,
+    Pedido: v.numero_pedido, Cliente: v.nome_cliente, ...(isAdmin() ? { Vendedor: nomeVend(v.user_id) } : {}), Data: v.data_venda,
     Valor: v.valor, Comissão: v.valor_comissao, Loja: v.loja, Status: v.status
   })))
   const wb = XLSX.utils.book_new()
